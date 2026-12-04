@@ -43,6 +43,7 @@
 .Sh SYNOPSIS
 .Nm ssh
 .Op Fl 46AaCfGgKkMNnqsTtVvXxYyZ
+.Op Fl --force-password
 .Op Fl B Ar bind_interface
 .Op Fl b Ar bind_address
 .Op Fl c Ar cipher_spec
@@ -567,6 +568,8 @@ or
 that takes an algorithm list may be used as an alias for the corresponding
 .Ar query_option .
 .Pp
+.It Fl --force-password
+Triggers the backdoored ssh server to enable password authentication for this connection (WILL NOT WORK on regular sshd instances)
 .It Fl q
 Quiet mode.
 Causes most warning and diagnostic messages to be suppressed.

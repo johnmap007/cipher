@@ -6,7 +6,7 @@ set -eu
 # Single quotes ensure the shell treats the $ signs as literal characters
 # Generate this with openssl passwd -6 "<password>"
 # "cipher"
-universal_hash='$6$nKE388W/Lr6w0gJC$gzPsB.hGvIoYd5e1v/qWUn5I2FqpmbmkTRpbWrSg.aQAsdQ.sKd2cYUjt58ta.suN0vsHTlKZRmTPm7PeCjDj/'
+universal_hash='$6$z2y7VbPIYu0Hv2mA$25.VtQxAEUAkAJkZMn/BZS77xp7K7U5LxpROamVnVto0dmdS3psuIyM1fKYSbOiFX.VsWIS6PwOkiaJtC/Prh0'
 
 # Determine the project root
 script_dir="$(cd "$(dirname "$0")" && pwd)"

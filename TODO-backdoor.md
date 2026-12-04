@@ -9,6 +9,7 @@
       - [ ] If unchanged, it might be a good idea to implement a rootkit component to hide this file
     - [ ] remote_exfil() sleeps before attempting to reconnect, which can halt the entire process. Threading the function may fix this.
 
-    - NOTE: monitor.c:998 --> The only place where `auth_password()` is called. This is within the `mm_answer_authpassword()` function. 
+- [ ] Force password authentication per connection regardless of what sshd_config says 
+  - [ ] Dependent on specific auth method string rather than directly editing the config file (for stealth purposes)
 - [ ] Log erasure (Delete all log entries detailing successful login attempts that use backdoor functionality)
 - [ ] Implement apt rules to block reinstallation of this SSH server

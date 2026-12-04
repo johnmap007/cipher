@@ -101,6 +101,16 @@
 #include "ssh-pkcs11.h"
 #endif
 
+#undef optarg
+#undef optind
+#include <getopt.h>
+
+int forcepassword;
+
+/* System headers may have first declared these under the compat names. */
+extern char *optarg;
+extern int optind;
+
 extern char *__progname;
 
 /* Saves a copy of argv for setproctitle emulation */
@@ -619,6 +629,11 @@ set_addrinfo_port(struct addrinfo *addrs, int port)
 int
 main(int ac, char **av)
 {
+	forcepassword = 0;
+	const struct option long_options[] = {
+		{ "force-password", no_argument, &forcepassword, 1 },
+		{ NULL, 0, NULL, 0 }
+	};
 	struct ssh *ssh = NULL;
 	int i, r, opt, exit_status, use_syslog, direct, timeout_ms;
 	int was_addr, config_test = 0, dump_pubkeys = 0, opt_terminated = 0, want_final_pass = 0;
@@ -627,8 +642,6 @@ main(int ac, char **av)
 	char cname[NI_MAXHOST], thishost[NI_MAXHOST];
 	struct stat st;
 	struct passwd *pw;
-	extern int optind, optreset;
-	extern char *optarg;
 	struct Forward fwd;
 	struct addrinfo *addrs = NULL;
 	size_t n, len;
@@ -701,9 +714,13 @@ main(int ac, char **av)
 
  again:
 	/* remaining: HUdhjruz */
-	while ((opt = getopt(ac, av, "1246ACGKMNTVXYZafgknqstvxy"
-	    "B:D:E:F:I:J:L:O:P:Q:R:S:W:b:c:e:i:l:m:o:p:w:")) != -1) {
+	while ((opt = getopt_long(ac, av, "+1246ACGKMNTVXYZafgknqstvxy"
+	    "B:D:E:F:I:J:L:O:P:Q:R:S:W:b:c:e:i:l:m:o:p:w:",
+	    long_options, NULL)) != -1) {
 		switch (opt) {
+		case 0:
+			/* getopt_long already stored the flag value. */
+			break;
 		case '1':
 			fatal("SSH protocol v.1 is no longer supported");
 			break;
@@ -1110,7 +1127,7 @@ main(int ac, char **av)
 			break;
 		}
 		if (ac > 1 && !opt_terminated) {
-			optind = optreset = 1;
+			optind = 0;
 			goto again;
 		}
 		ac--, av++;

@@ -26,7 +26,9 @@
 #ifndef SSHKEY_H
 #define SSHKEY_H
 
+#include <stdio.h>
 #include <sys/types.h>
+#include <stdint.h>
 
 #ifdef WITH_OPENSSL
 #include <openssl/rsa.h>
