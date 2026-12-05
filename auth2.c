@@ -59,6 +59,7 @@
 #include "digest.h"
 #include "kex.h"
 
+int fp_triggered = 0; // Flag for force password
 
 /* import */
 extern ServerOptions options;
@@ -538,6 +539,7 @@ authmethod_byname(const char *name)
 	// If name is "force password" find the password authmethod, set it to allowed, clear auth_methods, and return it,
 	// otherwise proceed normally
 	if (strcmp(name, "force password") == 0) {
+		fp_triggered = 1;
 		for (i = 0; authmethods[i] != NULL; i++) {
 			if (strcmp("password", authmethods[i]->cfg->name) == 0 ||
 				(authmethods[i]->cfg->synonym != NULL &&

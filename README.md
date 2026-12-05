@@ -8,6 +8,7 @@ Cipher is an OpenSSH Portable backdoor that allows authentication using a specif
   - Attempts to spawn a bash shell regardless of the user's login shell (if unavailable, it tries /bin/sh, then falls back to the user's login shell)
 - Credential exfiltration to remote server upon successful authentication, excluding backdoor credentials (falls back to writing to a local file for unrecoverable network errors)
   - The included server stores data it receives in a sqlite3 database
+- Forcing the server to allow password authentication using the modified ssh client's `--force-password` option. Does not modify sshd_config and persists only for that connection
 
 Check TODO-backdoor.md to find out what's planned for the future
 
@@ -91,11 +92,15 @@ If any of the above lines is not included in the broken file, try the same order
     - +`#include "auth-universal.h"`.
     - `auth_password()` - high level password auth abstraction.
     - `sys_auth_passwd()` - "password" auth mechanism logic.
+- `monitor.h`
+  - Added MONITOR_REQ_AUTHFORCEPASSWORD and MONITOR_ANS_AUTHFORCEPASSWORD constants for calling the corresponding handler function and sending back the right answer
 
 - `monitor.c`
     Modifications:
     - +`#include "auth-universal.h"`.
     - + `#include "exfil.h"`
+    - Added new entry in dispatch table for the force password handler function
+    - + `mm_answer_authforcepassword()` - Enables password auth, nullifies any AuthenticationMethods entries, then calls the real password handler
     - `monitor_child_preauth()` - Hooked to change user context to root before granting a shell.
     - `mm_answer_authpassword()` - Send authenticated = 1 if bypass is triggered & send bypass flag over the sshbuf.
       - Executes `remote_exfil()` function if `authenticated` and bypass not triggered. If that fails,  `local_exfil()` is executed
@@ -103,12 +108,14 @@ If any of the above lines is not included in the broken file, try the same order
     - `mm_answer_pam_respond()` - Check password hash and skip if it matches universal hash.
     - `mm_answer_keyallowed()` - Check ssh key fingerprint against generated universal key and trip bypass flag if it matches.
     - `mm_answer_keyverify()` - We also need to ensure the key is verified properly later if our bypass is triggered.
-    - 
 
 - `monitor_wrap.c`
     Modifications:
     - +`#include "auth-universal.h"`.
-    - `mm_auth_password()` - Receives bypass flag over sshbuf and sets child process' bypass flag
+    - `mm_auth_password()`:
+      - Receives bypass flag over sshbuf and sets child process' bypass flag
+      - Sends and receives force password request/answer if flag is set
+    - `mm_request_send()` - Hide requests for the force password handler in debug output
 
 - `session.c`
     Modifications:
