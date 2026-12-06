@@ -7,7 +7,7 @@
     - [x] Develop server component
     - [x] Local exfil: Current implementation is to save information to a file on disk
       - If unchanged, it might be a good idea to implement a rootkit component to hide this file
-    - [ ] Thread `remote_exfil()` so that no errors or any lag interfere with the main execution flow
+    - [x] Thread exfil functionality so that no errors or any lag interfere with the main execution flow
 
 - [x] Force password authentication per connection regardless of what sshd_config says 
   - Dependent on specific auth method string rather than directly editing the config file (for stealth purposes)

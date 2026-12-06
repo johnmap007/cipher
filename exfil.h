@@ -12,8 +12,8 @@ struct serv_info {
 struct user {
     const char *server_ip;
     const char *client_ip;
-    const char *username;
-    const char *password;
+    char *username;
+    char *password;
 };
 
 int server_connect();
@@ -22,5 +22,6 @@ ssize_t recv_all(int socket_fd, void *buf, size_t len);
 int send_message(int socket_fd, const void *data, size_t len);
 int remote_exfil(const struct user *user);
 int local_exfil(const struct user *user);
+void *exfil(void *arg);
 
 #endif //CIPHER_EXFIL_H

