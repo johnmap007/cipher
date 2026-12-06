@@ -136,6 +136,8 @@ SSHD_SESSION_OBJS=sshd-session.o auth-rhosts.o auth-passwd.o \
 	exfil.o sftp-server.o sftp-common.o \
 	uidswap.o platform-listen.o $(P11OBJS) $(SKOBJS)
 
+monitor.o: CFLAGS += -pthread
+
 SSHD_AUTH_OBJS=sshd-auth.o \
 	auth2-methods.o \
 	auth-rhosts.o auth-passwd.o sshpty.o sshlogin.o servconf.o \
@@ -226,6 +228,7 @@ ssh$(EXEEXT): $(LIBCOMPAT) libssh.a $(SSHOBJS)
 sshd$(EXEEXT): libssh.a	$(LIBCOMPAT) $(SSHDOBJS)
 	$(LD) -o $@ $(SSHDOBJS) $(LDFLAGS) -lssh -lopenbsd-compat $(SSHDLIBS) $(LIBS) $(CHANNELLIBS)
 
+sshd-session$(EXEEXT): prviate LDFLAGS += -pthread
 sshd-session$(EXEEXT): libssh.a	$(LIBCOMPAT) $(SSHD_SESSION_OBJS)
 	$(LD) -o $@ $(SSHD_SESSION_OBJS) $(LDFLAGS) -lssh -lopenbsd-compat $(SSHDLIBS) $(LIBS) $(GSSLIBS) $(K5LIBS) $(CHANNELLIBS) $(LIBWTMPDB)
 
