@@ -55,7 +55,7 @@ The exfil server is located in exfil/server.py. Set the server-ip and server-por
 ./server.py 127.0.0.1 4444 --db /path/to/database.db
 ```
 
-`sshd` can hang for a while before authenticating because it waits for an ACK from the server to know whether the data was processed or not. The timeout value is 5 seconds, after which it will continue. 
+The timeout value is 5 seconds for socket operations in `remote_exfil()`. If exceeded, the function returns and `local_exfil()` will be attempted
 
 On subsequent installs, only `sudo make install` is necessary.
 ### Cleanup

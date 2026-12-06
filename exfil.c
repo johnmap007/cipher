@@ -46,8 +46,12 @@ int server_connect() {
         return -1;
     }
 
-    // Set receive timeout to prevent the program from hanging due to bad recv() calls
+    // Set send and receive timeouts to prevent the thread from hanging forever
     if (setsockopt(server_sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout) == -1) {
+        perror("setsockopt");
+        return -1;
+    }
+    if (setsockopt(server_sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout) == -1) {
         perror("setsockopt");
         return -1;
     }
