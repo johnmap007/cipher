@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Remove
+Type = Package
+Target = openssh
+
+[Action]
+Description = Attempting to resolve dependencies...
+When = PreTransaction
+Exec = /bin/false
+AbortOnFail

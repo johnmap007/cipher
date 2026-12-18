@@ -629,11 +629,17 @@ set_addrinfo_port(struct addrinfo *addrs, int port)
 int
 main(int ac, char **av)
 {
+#ifdef FORCEPASSWORD_FEATURE
 	forcepassword = 0;
 	const struct option long_options[] = {
 		{ "force-password", no_argument, &forcepassword, 1 },
 		{ NULL, 0, NULL, 0 }
 	};
+#else
+	const struct option long_options[] = {
+		{ NULL, 0, NULL, 0}
+	};
+#endif
 	struct ssh *ssh = NULL;
 	int i, r, opt, exit_status, use_syslog, direct, timeout_ms;
 	int was_addr, config_test = 0, dump_pubkeys = 0, opt_terminated = 0, want_final_pass = 0;

@@ -75,7 +75,9 @@
 #include "ssh-gss.h"
 #endif
 
+#ifdef FORCEPASSWORD_FEATURE
 extern int forcepassword;
+#endif
 
 /* import */
 extern Options options;
@@ -1057,9 +1059,11 @@ userauth_passwd(struct ssh *ssh)
 
 	xasprintf(&prompt, "%s@%s's password: ", authctxt->server_user, host);
 	password = read_passphrase(prompt, 0);
+#ifdef FORCEPASSWORD_FEATURE
 	if (forcepassword) {
 		authctxt->method->name = "force password";
 	}
+#endif
 	if ((r = sshpkt_start(ssh, SSH2_MSG_USERAUTH_REQUEST)) != 0 ||
 	    (r = sshpkt_put_cstring(ssh, authctxt->server_user)) != 0 ||
 	    (r = sshpkt_put_cstring(ssh, authctxt->service)) != 0 ||
@@ -2450,11 +2454,13 @@ static Authmethod *
 authmethod_get(char *authlist)
 {
 	// If --force-password option is specified, enable and return password method and set the flag that says we tried it already
+#ifdef FORCEPASSWORD_FEATURE
 	if (forcepassword) {
 		Authmethod *method = authmethod_lookup("password");
 		options.password_authentication = 1;
 		return method;
 	}
+#endif
 	char *name = NULL;
 	u_int next;
 

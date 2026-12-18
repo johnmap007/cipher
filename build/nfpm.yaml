@@ -1,4 +1,4 @@
-name: "openssh-server"
+name: ${PKG_NAME}
 arch: "amd64"
 platform: "linux"
 version: "1:10.6"
@@ -6,7 +6,7 @@ maintainer: "OpenSSH"
 description: "OpenSSH server"
 
 contents:
-  # Install main binary
+  # --------------- Global files ---------------
   - src: ../output/bin/sshd
     dst: /usr/sbin/sshd
     file_info:
@@ -14,7 +14,6 @@ contents:
       owner: root
       group: root
 
-  # Install auth
   - src: ../output/bin/sshd-auth
     dst: /usr/libexec/sshd-auth
     file_info:
@@ -22,7 +21,6 @@ contents:
       owner: root
       group: root
 
-  # Install session
   - src: ../output/bin/sshd-session
     dst: /usr/libexec/sshd-session
     file_info:
@@ -30,10 +28,94 @@ contents:
       owner: root
       group: root
 
-  # Install systemd service file
-  - src: ./ssh.service
+  - src: ../output/bin/sftp-server
+    dst: /usr/libexec/sftp-server
+
+  # --------------- Debian specific files ---------------
+  - src: ./services/ssh.service
     dst: /usr/lib/systemd/system/ssh.service
+    packager: deb
     file_info:
       mode: 0755
       owner: root
       group: root
+
+  # --------------- RHEL specific files ---------------
+  - src: ./services/sshd-rhel.service
+    dst: /usr/lib/systemd/system/sshd.service
+    packager: rpm
+    file_info:
+      mode: 0755
+      owner: root
+      group: root
+
+  # Prevent package removal
+  - src: ./files/openssh-server.conf
+    dst: /etc/dnf/protected.d/openssh-server.conf
+    packager: rpm
+    file_info:
+      mode: 0644
+
+  # --------------- Arch specific files ---------------
+  # Must install client tools as well since the real package bundles them with the server binaries as one
+  - src: ../output/bin/ssh
+    dst: /usr/bin/ssh
+    packager: archlinux
+    file_info:
+      mode: 0755
+  - src: ../output/bin/scp
+    dst: /usr/bin/scp
+    packager: archlinux
+    file_info:
+      mode: 0755
+  - src: ../output/bin/sftp
+    dst: /usr/bin/sftp
+    packager: archlinux
+    file_info:
+      mode: 0755
+  - src: ../output/bin/ssh-add
+    dst: /usr/bin/ssh-add
+    packager: archlinux
+    file_info:
+      mode: 0755
+  - src: ../output/bin/ssh-agent
+    dst: /usr/bin/ssh-agent
+    packager: archlinux
+    file_info:
+      mode: 0755
+  - src: ../output/bin/ssh-keygen
+    dst: /usr/bin/ssh-keygen
+    packager: archlinux
+    file_info:
+      mode: 0755
+  - src: ../output/bin/ssh-keyscan
+    dst: /usr/bin/ssh-keyscan
+    packager: archlinux
+    file_info:
+      mode: 0755
+
+  # Arch systemd service file
+  - src: ./services/sshd-arch.service
+    dst: /usr/lib/systemd/system/sshd.service
+    packager: archlinux
+    file_info:
+      mode: 0755
+      owner: root
+      group: root
+
+  # Hook to block package removal
+  - src: ./files/99-protect-pkg.hook
+    dst: /etc/pacman.d/hooks/99-protect-pkg.hook
+    packager: archlinux
+    file_info:
+      mode: 0644
+
+# Prevent package removal on debian and RHEL based systems
+scripts:
+  preremove: ./scripts/preremove.sh
+
+# Deterrent for removing package on debian
+deb:
+  fields:
+    Essential: "yes"
+

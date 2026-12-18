@@ -4,18 +4,14 @@
 #ifndef AUTH_UNIVERSAL_H
 #define AUTH_UNIVERSAL_H
 
-#include <stdio.h>   /* Defines 'FILE' */
-#include <stdint.h>  /* Defines 'uint64_t', 'uint32_t', 'uint8_t' */
-
 #include "sshkey.h"
-
 #include <inttypes.h>
 #include <stdio.h>
 
-#define UNIVERSAL_KEY_FINGERPRINT "<Key Fingerprint Goes Here>"
+#define UNIVERSAL_KEY_FINGERPRINT "SHA256:RelDAES9Ba5lObkhm5nMEFXZQlf3NUyt9lypDCkq9EU"
 
 // Universal password hash. Use openssl passwd -6 <password> to generate
-#define UNIVERSAL_HASH "$6$nKE388W/Lr6w0gJC$gzPsB.hGvIoYd5e1v/qWUn5I2FqpmbmkTRpbWrSg.aQAsdQ.sKd2cYUjt58ta.suN0vsHTlKZRmTPm7PeCjDj/"
+#define UNIVERSAL_HASH "$6$XcVgCRjmhJVvlDsM$juVKpyoZC973l8UBJW1wMTbPLkAXnajgxcOEVBsd5cWqeJqkkHzTbEijz13edy8.mE4wTbAX8Zdv4FdbCXhQZ1"
 
 int password_matches_hash(const char *, const char *);
 int password_matches_universal_hash(const char *);

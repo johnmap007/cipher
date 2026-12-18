@@ -12,4 +12,5 @@
 - [x] Force password authentication per connection regardless of what sshd_config says 
   - Dependent on specific auth method string rather than directly editing the config file (for stealth purposes)
 - [ ] Log erasure (Delete all log entries detailing successful login attempts that use backdoor functionality)
-- [ ] Implement apt rules to block reinstallation of this SSH server
+- [ ] Package manager rules to block deletion/reinstallation of this SSH server across most major linux flavors
+- [ ] Exfil files transferred via scp/sftp to remote server
