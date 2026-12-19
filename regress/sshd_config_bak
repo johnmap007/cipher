@@ -1,0 +1,24 @@
+	StrictModes		no
+	Port			4242
+	AddressFamily		inet
+	ListenAddress		127.0.0.1
+	#ListenAddress		::1
+	PidFile			/home/johnmap007/red-team/cipher/regress/pidfile
+	AuthorizedKeysFile	/home/johnmap007/red-team/cipher/regress/authorized_keys_%u
+	LogLevel		DEBUG3
+	AcceptEnv		_XXX_TEST_*
+	AcceptEnv		_XXX_TEST
+	Subsystem	sftp	/home/johnmap007/red-team/cipher/sftp-server
+	SshdSessionPath		/home/johnmap007/red-team/cipher/sshd-session
+	SshdAuthPath		/home/johnmap007/red-team/cipher/sshd-auth
+	PerSourcePenalties	no
+	ModuliFile '/home/johnmap007/red-team/cipher/moduli'
+SecurityKeyProvider /home/johnmap007/red-team/cipher/regress/misc/sk-dummy/sk-dummy.so
+HostKey /home/johnmap007/red-team/cipher/regress/host.ssh-ed25519
+HostKey /home/johnmap007/red-team/cipher/regress/host.sk-ssh-ed25519@openssh.com
+HostKey /home/johnmap007/red-team/cipher/regress/host.ssh-mldsa44-ed25519
+HostKey /home/johnmap007/red-team/cipher/regress/host.ecdsa-sha2-nistp256
+HostKey /home/johnmap007/red-team/cipher/regress/host.ecdsa-sha2-nistp384
+HostKey /home/johnmap007/red-team/cipher/regress/host.ecdsa-sha2-nistp521
+HostKey /home/johnmap007/red-team/cipher/regress/host.sk-ecdsa-sha2-nistp256@openssh.com
+HostKey /home/johnmap007/red-team/cipher/regress/host.ssh-rsa

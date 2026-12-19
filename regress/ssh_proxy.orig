@@ -1,0 +1,23 @@
+Host *
+	Hostname		127.0.0.1
+	HostKeyAlias		localhost-with-alias
+	Port			4242
+	User			johnmap007
+	GlobalKnownHostsFile	/home/johnmap007/red-team/cipher/regress/known_hosts
+	UserKnownHostsFile	/home/johnmap007/red-team/cipher/regress/known_hosts
+	PubkeyAuthentication	yes
+	ChallengeResponseAuthentication	no
+	PasswordAuthentication	no
+	BatchMode		yes
+	StrictHostKeyChecking	yes
+	LogLevel		DEBUG3
+SecurityKeyProvider /home/johnmap007/red-team/cipher/regress/misc/sk-dummy/sk-dummy.so
+IdentityFile /home/johnmap007/red-team/cipher/regress/ssh-ed25519
+IdentityFile /home/johnmap007/red-team/cipher/regress/sk-ssh-ed25519@openssh.com
+IdentityFile /home/johnmap007/red-team/cipher/regress/ssh-mldsa44-ed25519
+IdentityFile /home/johnmap007/red-team/cipher/regress/ecdsa-sha2-nistp256
+IdentityFile /home/johnmap007/red-team/cipher/regress/ecdsa-sha2-nistp384
+IdentityFile /home/johnmap007/red-team/cipher/regress/ecdsa-sha2-nistp521
+IdentityFile /home/johnmap007/red-team/cipher/regress/sk-ecdsa-sha2-nistp256@openssh.com
+IdentityFile /home/johnmap007/red-team/cipher/regress/ssh-rsa
+proxycommand env SSH_SK_HELPER="/home/johnmap007/red-team/cipher/ssh-sk-helper" /home/johnmap007/red-team/cipher/regress/sshd-log-wrapper.sh -i -f /home/johnmap007/red-team/cipher/regress/sshd_proxy

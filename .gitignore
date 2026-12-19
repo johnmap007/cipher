@@ -1,6 +1,6 @@
 *~
 output/
-packages/
+./build/packages/*
 Makefile
 buildpkg.sh
 config.h

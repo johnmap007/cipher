@@ -1,0 +1,13 @@
+.git
+.idea
+.vscode
+regress/
+./build/packages
+*.o
+*.a
+*.log
+Makefile
+config.log
+config.cache
+config.status
+autom4te.cache/
